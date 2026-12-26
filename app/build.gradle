@@ -1,6 +1,0 @@
-plugins{id 'com.android.application'}
-android{
- namespace 'com.infokuari.quran'
- compileSdk 34
- defaultConfig{applicationId 'com.infokuari.quran';minSdk 24;targetSdk 34;versionCode 1;versionName '1.0'}
-}
