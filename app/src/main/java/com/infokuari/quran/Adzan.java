@@ -15,9 +15,9 @@ public class Adzan extends Service{
     if(p!=null)p.release();
     String s=Sholat.prefs(this).getString("sound",null);
     Uri u=s!=null?Uri.parse(s):RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-    try{p=new MediaPlayer();p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());android.content.res.AssetFileDescriptor f=null;
-      if(s==null)try{f=getAssets().openFd("adzan.mp3");}catch(java.io.IOException x){}
-      if(f!=null){p.setDataSource(f.getFileDescriptor(),f.getStartOffset(),f.getLength());f.close();}else p.setDataSource(this,u);p.setOnCompletionListener(x->stopSelf());p.prepare();p.start();}catch(Exception e){stopSelf();}
+    try{p=new MediaPlayer();p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());android.content.res.AssetFileDescriptor afd=null;
+      if(s==null)try{afd=getAssets().openFd("adzan.mp3");}catch(java.io.IOException x){}
+      if(afd!=null){p.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());afd.close();}else p.setDataSource(this,u);p.setOnCompletionListener(x->stopSelf());p.prepare();p.start();}catch(Exception e){stopSelf();}
     return START_NOT_STICKY;
   }
   public void onDestroy(){if(p!=null)p.release();}
