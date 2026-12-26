@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font:16px/1.6 serif;background:#fbfcfa;color:#14261f}
+header{position:sticky;top:0;background:#0f4c3a;color:#fff;padding:10px}
+button,input,select{font:inherit;padding:8px;margin:2px;border:1px solid #9bb5aa;border-radius:4px;background:#fff;color:#14261f}
+article{padding:12px;border-bottom:1px solid #dde6e1}
+.h,.s,.l{color:#999}.n{color:#537fff}.p{color:#4050ff}.m{color:#000ebc}.q{color:#dd0008}.o{color:#2144c1}.c{color:#d500b7}.f{color:#9400a8}.w{color:#58b800}.i{color:#26bffd}.a,.u{color:#169200}.d,.b{color:#a1a1a1}.g{color:#ff7e1e}
+.ar{font-size:28px;line-height:2.1;text-align:right}
+</style>
+<header><select id="book" onchange="open_(this.value)"></select>
+<button onclick="mark()">Terakhir ditandai</button><br>
+<button onclick="sholat()">Sholat &amp; kiblat</button><select id="qari"><option value="0">Misyari Rasyid</option><option value="1">Sudais</option><option value="2">Abdul Basit</option><option value="3">Husary</option><option value="4">Minshawi</option></select><br><input id="q" placeholder="Cari terjemahan"><button onclick="search()">Cari</button>
+<div id="st"></div></header><main id="m"></main>
+<script src="data/quran.js"></script><script src="data/alk.js"></script>
+<script>
+var books={quran:"Al-Qur'an",bukhari:"Sahih Bukhari",muslim:"Sahih Muslim",abudawud:"Sunan Abu Dawud",tirmidhi:"Jami Tirmidzi",nasai:"Sunan Nasa'i",ibnmajah:"Sunan Ibnu Majah",malik:"Muwatta Malik"},H={},cur='quran',surah=0,list=[],shown=0;
+Object.assign(books,{'alk0':'Taurat','alk1':'Zabur (Mazmur)','alk2':'Injil','alk3':'Perjanjian Lama','alk4':'Perjanjian Baru'});var B={};
+for(var k in books)book.add(new Option(books[k],k));
+function status(s){st.textContent=s}
+function esc(s){return String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function open_(k,done){cur=k;book.value=k;surah=0;status('');
+ if(k.startsWith('alk')){daftar(+k[3]);done&&done();return}
+ if(k=='quran'){home();done&&done();return}
+ let go=()=>{show(H[k].map(h=>({t:'No. '+h[0],a:h[1],i:h[2],id:k+':'+h[0]})));done&&done()};
+ if(H[k])return go();
+ let s=document.createElement('script');s.src='data/'+k+'.js';s.onload=go;document.body.appendChild(s)}
+function daftar(g){if(!window.L){status('Data Alkitab gagal diunduh saat build');m.innerHTML='';return}
+ let n=L.findIndex(x=>x[0]=='MAT'),F=[(x,i)=>i<5,x=>x[0]=='PSA',x=>['MAT','MRK','LUK','JHN'].includes(x[0]),(x,i)=>i<n,(x,i)=>i>=n];
+ m.innerHTML='<article>Terjemahan: Alkitab Yang Terbuka (AYT), © YLSA, nonkomersial. Asli: Westminster Leningrad Codex (Ibrani) dan Textus Receptus (Yunani). Latin dibuat otomatis. Nomor ayat teks asli bisa bergeser dari terjemahan, terutama di Mazmur.</article>'+L.filter(F[g]).map(x=>'<article onclick="pasal(\''+x[0]+'\')">'+esc(x[1])+'</article>').join('');scrollTo(0,0)}
+function pasal(c,done){let go=()=>{surah=-2;let nm=L.find(x=>x[0]==c)[1];show(B[c].map((v,j)=>({t:nm+' '+v[0],a:v[1],l:v[2],i:v[3],id:'alk:'+c+':'+j})));done&&done()};
+ if(B[c])return go();let s=document.createElement('script');s.src='data/b_'+c+'.js';s.onload=go;document.body.appendChild(s)}
+function home(){surah=0;m.innerHTML='<article><button onclick="App.download(+qari.value,1,114)">Unduh semua audio</button></article>'+Q.map((s,i)=>'<article onclick="read('+i+')">'+(i+1)+'. '+esc(s.name)+' <span style="float:right">'+esc(s.ar)+'</span></article>').join('');scrollTo(0,0)}
+function ayat(i){return Q[i].v.map((v,j)=>({t:Q[i].name+' '+(i+1)+':'+(j+1),a:v[0],i:v[1],f:v[2],w:v[3],l:v[4],id:'quran:'+i+':'+j}))}
+function read(i){surah=i+1;let n=i+1;show(ayat(i),'<article><button onclick="App.download(+qari.value,'+n+','+n+')">Unduh audio</button><button onclick="App.play(+qari.value,'+n+')">Putar</button><button onclick="App.stop()">Berhenti</button></article>')}
+function show(l,top){list=l;shown=0;m.innerHTML=top||'';more();scrollTo(0,0)}
+function more(upto){let b=document.getElementById('more');b&&b.remove();
+ let end=Math.min(list.length,Math.max(shown+50,upto||0));
+ m.insertAdjacentHTML('beforeend',list.slice(shown,end).map(x=>'<article id="'+x.id+'"><b>'+esc(x.t)+'</b><div class="ar" dir="auto">'+(x.w?tajwid(x.w):esc(x.a))+'</div><div><i>'+esc(x.l===undefined?latinArab(x.a):x.l)+'</i></div><div>'+esc(x.i)+'</div>'+(x.f?'<details><summary>Tafsir Kemenag</summary>'+esc(x.f)+'</details>':'')+'<button onclick="save(\''+x.id+'\')">Tandai</button></article>').join(''));
+ shown=end;if(end<list.length)m.insertAdjacentHTML('beforeend','<button id="more" onclick="more()">Muat lagi</button>')}
+function save(id){localStorage.mark=id;status('Penanda disimpan')}
+function mark(){let id=localStorage.mark;if(!id)return status('Belum ada penanda');let p=id.split(':');
+ let jump=()=>{more(list.findIndex(x=>x.id==id)+1);document.getElementById(id).scrollIntoView({block:'center'})};
+ if(p[0]=='alk'){open_('alk'+(L.findIndex(x=>x[0]==p[1])<L.findIndex(x=>x[0]=='MAT')?3:4));pasal(p[1],jump)}else if(p[0]=='quran'){open_('quran');read(+p[1]);jump()}else open_(p[0],jump)}
+function search(){let w=q.value.trim().toLowerCase();if(!w)return;
+ if(cur.startsWith('alk')&&!list.length)return status('Buka satu kitab dulu');let all=cur.startsWith('alk')?list:cur=='quran'?Q.flatMap((s,i)=>ayat(i)):H[cur].map(h=>({t:'No. '+h[0],a:h[1],i:h[2],id:cur+':'+h[0]}));
+ let r=all.filter(x=>(x.i||'').toLowerCase().includes(w));surah=-1;show(r);status(r.length+' hasil')}
+function back(){if(surah){open_(cur);return true}return false}
+var AB={'ء':"'",'أ':"'",'إ':"'",'ؤ':"'",'ئ':"'",'آ':"'ā",'ا':'','ى':'ā','ب':'b','ت':'t','ة':'h','ث':'ts','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dz','ر':'r','ز':'z','س':'s','ش':'sy','ص':'sh','ض':'dh','ط':'th','ظ':'zh','ع':"'",'غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y'},HR={'\u064E':'a','\u0650':'i','\u064F':'u','\u064B':'an','\u064D':'in','\u064C':'un','\u0670':'ā'};
+function latinArab(s){let o='';String(s||'').replace(/([\s\S])([\u064B-\u0652\u0670]*)/g,(_,c,h)=>{
+ let v=[...h].map(x=>HR[x]||'').join(''),p=o.slice(-1);
+ if(!h&&(c=='ا'&&p=='a'||c=='و'&&p=='u'||c=='ي'&&p=='i'))o=o.slice(0,-1)+{a:'ā',u:'ū',i:'ī'}[p];
+ else{let k=c in AB?AB[c]:c;o+=(h.includes('\u0651')?k+k:k)+v}});return o}
+function tajwid(s){return esc(s).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,'<span class="$1">$2</span>')}
+var API='https://equran.id/api/v2/shalat';
+function ambil(u){let r=App.get(u);if(!r){status('Gagal mengambil data. Cek internet');throw 0}return JSON.parse(r).data}
+function opsi(a){return '<option value="">Pilih</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join('')}
+function sholat(){surah=-1;status('');let qb=JSON.parse(App.times()).qibla;window.Qb=qb;
+ let c=JSON.parse(localStorage.jadwal||'null');
+ m.innerHTML='<article>Provinsi <select id="pv" onchange="kota()"></select><br>Kab/kota <select id="kb" onchange="unduh()"></select><p><button onclick="App.locate()">Lokasi untuk kiblat</button><button onclick="App.alarm(true)">Aktifkan alarm</button><button onclick="App.alarm(false)">Matikan</button><button onclick="App.pick()">Pilih audio adzan</button></p>'+(qb===undefined?'':'Kiblat '+qb+'° dari utara. <span id="arah"></span><div id="j" style="font-size:80px;text-align:center">↑</div>')+'</article><div id="tb"></div>';
+ if(qb!==undefined)App.compass();
+ if(c)tabel(c);
+ try{pv.innerHTML=opsi(ambil(API+'/provinsi'))}catch(e){}}
+function kota(){kb.innerHTML=opsi(ambil(API+'/kabkota?provinsi='+encodeURIComponent(pv.value)))}
+function unduh(){if(!kb.value)return;let c={nama:kb.value,hari:{}},d=new Date();d.setDate(1);
+ for(let i=0;i<4;i++){ambil(API+'?provinsi='+encodeURIComponent(pv.value)+'&kabkota='+encodeURIComponent(kb.value)+'&bulan='+(d.getMonth()+1)+'&tahun='+d.getFullYear()).jadwal.forEach(x=>c.hari[x.tanggal_lengkap]=x);d.setMonth(d.getMonth()+1)}
+ localStorage.jadwal=JSON.stringify(c);App.save(JSON.stringify(c.hari));tabel(c);status('Jadwal tersimpan untuk 4 bulan')}
+function tabel(c){tb.innerHTML='<article><b>'+esc(c.nama)+'</b><br>Sumber: Bimas Islam Kemenag, lewat equran.id. Awal Ramadhan menunggu sidang isbat.</article>'+Object.values(c.hari).map(x=>'<article><b>'+x.hari+', '+x.tanggal_lengkap+'</b><br>'+['imsak','subuh','terbit','dzuhur','ashar','maghrib','isya'].map(n=>n+' '+x[n]).join(', ')+'</article>').join('')}
+function kompas(a){let j=document.getElementById('j');if(!j)return;j.style.transform='rotate('+(Qb-a)+'deg)';arah.textContent='HP menghadap '+Math.round(a)+'°'}
+home()
+</script>

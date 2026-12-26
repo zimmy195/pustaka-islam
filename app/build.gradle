@@ -1,0 +1,7 @@
+plugins{id 'com.android.application'}
+android{
+ namespace 'com.infokuari.quran'
+ compileSdk 34
+ compileOptions{sourceCompatibility JavaVersion.VERSION_17;targetCompatibility JavaVersion.VERSION_17}
+ defaultConfig{applicationId 'com.infokuari.quran';minSdk 24;targetSdk 34;versionCode 5;versionName "5.0"}
+}
